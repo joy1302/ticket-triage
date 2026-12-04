@@ -1,0 +1,13 @@
+# Ticket Triage — Week 1 (baseline) + Week 2 (DistilBERT + agent)
+# Python 3.10+; DistilBERT fine-tuning runs on free Colab GPU.
+scikit-learn>=1.5
+pandas>=2.0
+numpy>=1.26
+matplotlib>=3.8
+datasets>=2.20
+pyarrow>=14.0  # parquet fallback for BANKING77
+# Week 2 — uncomment / install when fine-tuning:
+# torch>=2.0
+# transformers>=4.40
+langgraph>=0.2
+streamlit>=1.35  # demo UI (app.py), installed Nov 12
