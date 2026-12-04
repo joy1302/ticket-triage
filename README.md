@@ -14,6 +14,10 @@ confirmation `e5f600e124d5478b8b526c10d159121a`).
 - ≥ 5 macro-F1 points above the TF-IDF + logistic-regression baseline
 - Same stratified 80/10/10 split and same metrics for both models
 
+## Team
+
+- Sujoy Paul Dakkumalla — GitHub: [@joy1302](https://github.com/joy1302) (individual project, Dallas Baptist University, Fall 2026 Deep Learning, COSC-4361 / MSAIS-5305)
+
 ## Quick start
 
 ```bash
