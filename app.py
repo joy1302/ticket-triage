@@ -5,13 +5,22 @@ the trained router -> route to a support team -> pick a tool -> run it
 (or pause for a human) -> draft a reply. Every step is logged to the
 SQLite audit log, same as the test harness.
 
-Router is the TF-IDF + logistic-regression baseline for now (test
-macro-F1 0.8983); the Nov 21 fine-tuned DistilBERT run came in below it
-(0.8748), so the swap waits on the retrain before Dec 8 — see
-src/agent.py.
+Router is still the TF-IDF + logistic-regression baseline for now
+(test macro-F1 0.8983) — the Dec 4 five-epoch DistilBERT retrain scored
+macro-F1 0.92 and met the swap rule, but its model weights were not
+downloaded from Colab, so the live router cannot use it yet. See
+src/agent.py and README.md.
 
 Run from the repo root:  ``streamlit run app.py``
 Mock data only — no real banking data, nothing is sent anywhere.
+
+Video walkthrough (for the Dec 8 presentation, ~2 min in the demo):
+  1. FAQ — "are there any country restrictions?" → country_support,
+     FAQ lookup, done, no ticket.
+  2. Lost card — "I lost my card on the train, please block it" →
+     lost_or_stolen_card, agent PAUSES, Approve → ticket filed.
+  3. Gibberish — "blorp snazzle wibble the thing isn't" → low
+     confidence, agent pauses / escalates, nothing filed.
 """
 
 from __future__ import annotations
@@ -32,8 +41,9 @@ EXAMPLES = {
 st.title("Ticket Triage")
 st.caption(
     "Agentic banking-support chatbot — classify → route → tool → reply, "
-    "with a human in the loop. Router: TF-IDF baseline (macro-F1 0.8983); "
-    "DistilBERT (0.8748, Nov 21) swaps in after the retrain."
+    "with a human in the loop. Router: TF-IDF baseline (macro-F1 0.8983). "
+    "DistilBERT retrain Dec 4: macro-F1 0.92 — swap rule met, weights not "
+    "yet downloaded, so the live demo still runs on TF-IDF."
 )
 
 with st.sidebar:
