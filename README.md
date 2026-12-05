@@ -61,18 +61,35 @@ comparison is on identical splits and metrics.
   (early, for the Tue Nov 24 3:00 PM Central deadline) as
   `progress-report-ticket-triage.pdf` (10 pages), confirmation
   `2f258a17e18745d1b5a9ec3aef23e516`, with the honest 0.8748 vs 0.8983.
-- Next, before the Dec 8 final code: retrain with more epochs (5) and
-  class-weighted loss for the virtual-card cluster, then swap the winner
-  into the agent router. **Ready Nov 21:** the retrain is prepared as
-  `notebooks/train_distilbert_retrain_colab.ipynb` (Colab, T4 GPU,
-  ~35–50 min) mirroring `src/train_distilbert_retrain.py` — same split,
-  seed, and lr as v1, only 5 epochs + inverse-frequency class weights
-  (0.75–2.26; `virtual_card_not_working` 2.09). It writes separate
+- Retrain prepared Nov 21 as `notebooks/train_distilbert_retrain_colab.ipynb`
+  (Colab, T4 GPU, ~35–50 min) mirroring `src/train_distilbert_retrain.py` —
+  same split, seed, and lr as v1, only 5 epochs + inverse-frequency class
+  weights (0.75–2.26; `virtual_card_not_working` 2.09). It writes separate
   `distilbert_retrain_metrics.json` / `..._classification_report.txt`,
   so the v1 files are untouched. The comparison chart in the report is now
   reproducible: `python -m src.plot_results` regenerates it from
   `results/*_metrics.json` (the baseline confusion matrix already comes
   from `src/evaluate.py`).
+
+## DistilBERT retrain result — run Dec 4, 2026 (Colab, T4 GPU, 5 epochs, class-weighted loss)
+
+- Fine-tuned DistilBERT (retrain): **accuracy 0.92, macro-F1 0.92**
+  (n=1,308, macro precision/recall 0.92) — beats v1 (0.8748) and the
+  TF-IDF baseline (0.8983) by 2.2 points. Clears the spec's ≥0.90 bar,
+  but **not** the +5-point bar (needs ~0.9483). Per-class report:
+  `results/distilbert_retrain_classification_report.txt` (local,
+  `results/` is git-ignored).
+- Weakest intent now: `balance_not_updated_after_bank_transfer` F1 0.68.
+  The virtual-card cluster is fixed: `virtual_card_not_working` F1 0.94
+  (was 0.00 in v1).
+- **Swap rule MET:** the retrained model beats both v1 and the baseline,
+  so it is the router to use. Note: only the classification report was
+  saved from this Colab run — the retrained model weights / checkpoint
+  were not downloaded, so the live router in `app.py` / `src/agent.py`
+  still loads the TF-IDF baseline (`results/tfidf_router.joblib`) until
+  the retrained weights are saved and wired in. No code change was
+  needed for the retrain itself: `src/train_distilbert_retrain.py` and
+  the retrain notebook were already in the repo.
 
 ## Agent v1 — built Nov 11, 2026 (harness 8/8 passing)
 
@@ -82,9 +99,10 @@ to a team → choose a tool → run it → draft a reply → log the full trace
 to SQLite (`results/agent_audit.sqlite`).
 
 - **Router (interim):** the TF-IDF baseline, cached as
-  `results/tfidf_router.joblib`. The Colab DistilBERT run landed Nov 21
-  (0.8748 macro-F1, below baseline), so the swap waits on the retrain
-  before Dec 8 — same interface, same split, same thresholds.
+  `results/tfidf_router.joblib`. The Dec 4 retrain (macro-F1 0.92) met
+  the swap rule, but the retrained model weights were not downloaded
+  from Colab, so the live router still uses TF-IDF until those weights
+  are saved and wired in — same interface, same split, same thresholds.
 - **Tools (allowlisted only):** `faq_lookup`, `account_status_check`
   (mock data), `create_ticket` (the only DB write).
 - **HITL gates:** the agent pauses — nothing filed or sent — on low
@@ -116,8 +134,9 @@ Verified Nov 12 with Streamlit's AppTest + a live headless server
 (HTTP 200): FAQ case completes, lost-card case pauses then files a
 ticket on approve and escalates with no ticket on reject, and a typed
 transfer-status message routes correctly. Router is still the TF-IDF
-baseline; the Nov 21 DistilBERT run (0.8748) came in below it, so the
-swap waits on the retrain before Dec 8.
+baseline; the Dec 4 retrain (macro-F1 0.92) met the swap rule, but the
+retrained weights were not downloaded, so the swap is recorded, not
+yet wired into the live demo.
 
 ## Layout
 
@@ -127,7 +146,7 @@ swap waits on the retrain before Dec 8.
   confusion matrix, most-confused pairs
 - `src/plot_results.py` — regenerate the baseline-vs-DistilBERT
   comparison chart from `results/*_metrics.json`
-- `src/train_distilbert_retrain.py` + `notebooks/train_distilbert_retrain_colab.ipynb` — v2 retrain (5 epochs, class-weighted loss), prepared Nov 21, not yet run
+- `src/train_distilbert_retrain.py` + `notebooks/train_distilbert_retrain_colab.ipynb` — v2 retrain (5 epochs, class-weighted loss), prepared Nov 21, run Dec 4 (macro-F1 0.92, see retrain section above)
 - `src/agent.py` — LangGraph agent loop, team routing, HITL gates
 - `src/tools.py` — allowlisted tools (FAQ, mock account status, tickets)
 - `src/test_harness.py` — scripted end-to-end agent tests (8 cases)
@@ -150,8 +169,9 @@ swap waits on the retrain before Dec 8.
   agent v1 (LangGraph + 3 tools + HITL gates), run the test harness,
   draft the Progress Report Nov 22–23. **Done early:** report submitted
   Nov 21 (see DistilBERT result above).
-- **To Dec 8:** retrain DistilBERT (5 epochs, class-weighted loss),
-  swap the winner into the router, re-run harness (target 8/8),
+- **To Dec 8:** retrain DistilBERT (5 epochs, class-weighted loss) —
+  **done Dec 4, macro-F1 0.92**; swap the winner into the router
+  (pending retrained weights), re-run harness (target 8/8),
   presentation Dec 8 at 2:00 PM Central, final code Dec 8 at 11:59 PM.
 
 Full plan: `../deep-learning-ticket-triage-build-plan.md`
